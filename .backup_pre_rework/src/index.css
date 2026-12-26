@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --surface-wood: rgba(23, 28, 26, 0.92);
+  --surface-wood-elevated: rgba(31, 38, 35, 0.96);
+  --surface-parchment: rgba(242, 233, 210, 0.96);
+  --border-brass: rgba(206, 173, 108, 0.34);
+  --border-subtle: rgba(232, 224, 205, 0.14);
+  --accent-amber: #d98d36;
+  --accent-lagoon: #2ea39c;
+  --accent-coral: #d95d47;
+  --accent-moss: #6ca85a;
+  --text-sand: #f4efe4;
+  --text-muted: #b3aea0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #10242c;
+  color: var(--text-sand);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* Crisp custom scrollbars for survival journal panels */
+.island-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.island-scroll::-webkit-scrollbar-track {
+  background: rgba(12, 16, 15, 0.45);
+}
+
+.island-scroll::-webkit-scrollbar-thumb {
+  background: rgba(206, 173, 108, 0.35);
+  border-radius: 3px;
+}
+
+.island-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(206, 173, 108, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #d98d36;
+  outline-offset: 2px;
+}
+
+/* Touch joystick isolation */
+.touch-pad {
+  touch-action: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

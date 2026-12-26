@@ -1,0 +1,490 @@
+@import url('https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Luckiest Guy', cursive;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  /* Core Tropical Survival Adventure Palette */
+  --ocean-deep: #123B50;
+  --ocean-abyss: #0c2634;
+  --ocean-teal: #176B68;
+  --tropical-green: #397C49;
+  --palm-leaf: #76A85B;
+  --sand-beige: #E6CF9D;
+  --sand-warm: #C9A875;
+  --wood-brown: #70462C;
+  --wood-dark: #382214;
+  --wood-deep: #24150c;
+  --gold: #F4C45B;
+  --gold-deep: #c78d24;
+  --coral: #E98254;
+  --coral-deep: #b84a2a;
+  --off-white: #F6F0DF;
+  --ink-sepia: #2d1c10;
+  --ink-muted: #5c432d;
+
+  /* Compatibility tokens */
+  --font-display: 'Luckiest Guy', cursive;
+  --text-sand: #F6F0DF;
+  --text-muted: #d0c3a5;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  line-height: 1.15;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--ocean-abyss);
+  color: var(--off-white);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* =====================================================================
+   HANDCRAFTED TROPICAL ADVENTURE SURFACES
+   No backdrop-filter over live WebGL — layered gradients + carved bevels
+   ===================================================================== */
+
+.adv-panel {
+  position: relative;
+  background:
+    radial-gradient(ellipse at top left, rgba(23, 107, 104, 0.28), transparent 62%),
+    linear-gradient(180deg, #163d4f 0%, #0f2c3a 100%);
+  border: 2px solid #C9A875;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(246, 240, 223, 0.28),
+    inset 0 -3px 0 rgba(8, 22, 30, 0.55),
+    0 5px 0 rgba(14, 24, 30, 0.85),
+    0 12px 32px rgba(4, 12, 18, 0.62);
+}
+
+.adv-hud-box {
+  background:
+    linear-gradient(180deg, rgba(20, 56, 72, 0.94) 0%, rgba(13, 38, 50, 0.95) 100%);
+  border: 2px solid rgba(201, 168, 117, 0.72);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(246, 240, 223, 0.22),
+    inset 0 -2px 0 rgba(7, 18, 24, 0.6),
+    0 4px 14px rgba(4, 12, 18, 0.45);
+}
+
+.adv-wood-bar {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 232, 190, 0.03) 0px,
+      rgba(255, 232, 190, 0.03) 2px,
+      transparent 2px,
+      transparent 26px
+    ),
+    linear-gradient(180deg, #5e3922 0%, #3d2415 100%);
+  border: 2px solid #C9A875;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 2px 0 rgba(246, 220, 170, 0.22),
+    inset 0 -2px 0 rgba(20, 10, 4, 0.65),
+    0 4px 14px rgba(5, 10, 14, 0.52);
+}
+
+.adv-parchment {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 250, 232, 0.65), transparent 55%),
+    radial-gradient(ellipse at 90% 95%, rgba(190, 148, 86, 0.34), transparent 58%),
+    linear-gradient(180deg, #EFE0BC 0%, #E4CF9E 100%);
+  color: var(--ink-sepia);
+  border: 2px solid #8a5a32;
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 0 22px rgba(130, 82, 36, 0.18),
+    0 3px 10px rgba(8, 16, 20, 0.28);
+}
+
+.adv-parchment-line {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 27px,
+      rgba(112, 70, 44, 0.1) 28px
+    ),
+    radial-gradient(ellipse at 20% 10%, rgba(255, 250, 232, 0.72), transparent 55%),
+    radial-gradient(ellipse at 90% 95%, rgba(190, 148, 86, 0.36), transparent 58%),
+    linear-gradient(180deg, #F1E3C2 0%, #E5CFA0 100%);
+}
+
+.adv-slot {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(28, 76, 86, 0.45), rgba(10, 26, 35, 0.92));
+  border: 1.5px solid rgba(201, 168, 117, 0.34);
+  border-radius: 8px;
+  box-shadow: inset 0 2px 5px rgba(4, 12, 16, 0.65);
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.adv-slot:hover {
+  border-color: rgba(244, 196, 91, 0.78);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 3px rgba(4, 12, 16, 0.4), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.adv-slot-active {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(244, 196, 91, 0.28), rgba(40, 28, 12, 0.92));
+  border: 2px solid #F4C45B;
+  box-shadow:
+    inset 0 0 10px rgba(244, 196, 91, 0.25),
+    0 0 0 1px rgba(112, 70, 44, 0.6),
+    0 4px 12px rgba(0, 0, 0, 0.38);
+}
+
+/* =====================================================================
+   ILLUSTRATED TACTILE BUTTONS (Bevel top + carved bottom lip)
+   ===================================================================== */
+
+.adv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 120ms ease, box-shadow 120ms ease;
+}
+
+.adv-btn:disabled {
+  opacity: 0.62;
+  filter: grayscale(0.42) brightness(0.92);
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.adv-btn-round {
+  border-radius: 9999px;
+}
+
+.adv-btn:not(:disabled):hover {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+}
+
+.adv-btn:not(:disabled):active {
+  transform: translateY(2px);
+}
+
+.adv-btn-gold {
+  background: linear-gradient(180deg, #F9D77A 0%, #E8AF38 100%);
+  color: #2b1a0c;
+  border: 2px solid #fff0c2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 4px 0 #8a5614,
+    0 8px 18px rgba(8, 16, 20, 0.45);
+}
+.adv-btn-gold:not(:disabled):active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 1px 0 #8a5614,
+    0 3px 8px rgba(8, 16, 20, 0.4);
+}
+
+.adv-btn-teal {
+  background: linear-gradient(180deg, #248a84 0%, #155c59 100%);
+  color: #F6F0DF;
+  border: 2px solid #96cfc6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 0 #0a3433,
+    0 8px 18px rgba(8, 16, 20, 0.42);
+}
+.adv-btn-teal:not(:disabled):active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 0 #0a3433,
+    0 3px 8px rgba(8, 16, 20, 0.35);
+}
+
+.adv-btn-wood {
+  background: linear-gradient(180deg, #835436 0%, #5c3822 100%);
+  color: #F6F0DF;
+  border: 2px solid #C9A875;
+  box-shadow:
+    inset 0 1px 0 rgba(246, 224, 180, 0.28),
+    0 4px 0 #2e190c,
+    0 7px 14px rgba(8, 16, 20, 0.4);
+}
+.adv-btn-wood:not(:disabled):active {
+  box-shadow:
+    inset 0 1px 0 rgba(246, 224, 180, 0.2),
+    0 1px 0 #2e190c,
+    0 2px 6px rgba(8, 16, 20, 0.35);
+}
+
+.adv-btn-coral {
+  background: linear-gradient(180deg, #ef9569 0%, #cc5b36 100%);
+  color: #fff8ed;
+  border: 2px solid #ffd5be;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 #752b15,
+    0 7px 14px rgba(8, 16, 20, 0.4);
+}
+.adv-btn-coral:not(:disabled):active {
+  box-shadow: 0 1px 0 #752b15;
+}
+
+.adv-btn-green {
+  background: linear-gradient(180deg, #7cb460 0%, #3d7f46 100%);
+  color: #f6f8ec;
+  border: 2px solid #cbe4b5;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 4px 0 #204826,
+    0 7px 14px rgba(8, 16, 20, 0.4);
+}
+.adv-btn-green:not(:disabled):active {
+  box-shadow: 0 1px 0 #204826;
+}
+
+/* Custom Range Sliders */
+input[type="range"].adv-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0b1e28 0%, #173a4c 100%);
+  border: 1.5px solid rgba(201, 168, 117, 0.55);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].adv-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #F9D77A 0%, #E0A230 100%);
+  border: 2px solid #5e3816;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+input[type="range"].adv-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #F9D77A 0%, #E0A230 100%);
+  border: 2px solid #5e3816;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+/* Notched progress trough for survival vitals */
+.adv-meter-track {
+  position: relative;
+  background: linear-gradient(180deg, #081821 0%, #102b38 100%);
+  border: 1.5px solid rgba(201, 168, 117, 0.5);
+  border-radius: 6px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.adv-meter-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 4px;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.adv-meter-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 55% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0));
+  border-radius: 4px 4px 0 0;
+}
+
+/* Corner brass rivet hint on major panels */
+.adv-corner-rivets::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 0 0, #F4C45B 0, #C9A875 2.5px, transparent 3.5px),
+    radial-gradient(circle at 100% 0, #F4C45B 0, #C9A875 2.5px, transparent 3.5px),
+    radial-gradient(circle at 0 100%, #F4C45B 0, #C9A875 2.5px, transparent 3.5px),
+    radial-gradient(circle at 100% 100%, #F4C45B 0, #C9A875 2.5px, transparent 3.5px);
+  opacity: 0.72;
+}
+
+/* Smooth crisp UI micro-animations */
+@keyframes advPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes advToastIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes advFloatSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes advCraftProgress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes advWarnPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
+.adv-animate-panel {
+  animation: advPanelIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.adv-animate-toast {
+  animation: advToastIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.adv-animate-float {
+  animation: advFloatSlow 4.2s ease-in-out infinite;
+}
+
+.adv-animate-warn {
+  animation: advWarnPulse 1.2s ease-in-out infinite;
+}
+
+/* Crisp custom scrollbars for tropical survival panels */
+.island-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.island-scroll::-webkit-scrollbar-track {
+  background: rgba(10, 26, 35, 0.45);
+  border-radius: 4px;
+}
+
+.island-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #C9A875 0%, #8a6234 100%);
+  border-radius: 4px;
+}
+
+.island-scroll::-webkit-scrollbar-thumb:hover {
+  background: #F4C45B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-reduced-motion="1"] *,
+[data-reduced-motion="1"] *::before,
+[data-reduced-motion="1"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #F4C45B;
+  outline-offset: 2px;
+}
+
+.touch-pad {
+  touch-action: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Landscape-first prompt shown only on narrow portrait viewports */
+.rotate-landscape-overlay {
+  display: none;
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .rotate-landscape-overlay {
+    display: flex;
+  }
+}
+
+@keyframes advRotateHint {
+  0%, 15% {
+    transform: rotate(0deg);
+  }
+  50%, 65% {
+    transform: rotate(-90deg);
+  }
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+
+.adv-rotate-phone {
+  animation: advRotateHint 2.6s ease-in-out infinite;
+}

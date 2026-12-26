@@ -1,0 +1,10 @@
+{
+  "name": "ISLAND: LAST SURVIVOR",
+  "short_name": "Island Survivor",
+  "description": "3D open-world tropical survival adventure.",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0c2634",
+  "theme_color": "#123B50"
+}

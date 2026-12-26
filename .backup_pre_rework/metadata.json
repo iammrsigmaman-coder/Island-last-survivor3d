@@ -1,0 +1,6 @@
+{
+  "name": "ISLAND: LAST SURVIVOR",
+  "description": "A 3D open-world tropical survival adventure with exploration, crafting, base building, wildlife AI, dynamic weather, day/night cycle, fishing, and persistent local saves.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
