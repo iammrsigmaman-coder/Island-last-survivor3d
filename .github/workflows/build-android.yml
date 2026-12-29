@@ -1,55 +1,157 @@
-name: Build APK
+name: Build Android APK & AAB
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'index.html'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/build-android.yml'
+
+permissions:
+  contents: write
 
 jobs:
-  build:
+  build-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
-      - name: Checkout source
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '22'
 
-      - name: Set up JDK 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
+          distribution: 'temurin'
+          java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Install web dependencies and build
+      - name: Accept Android SDK licenses
         run: |
-          npm install
-          npm run build
+          if [ -n "$ANDROID_HOME" ] && [ -d "$ANDROID_HOME/cmdline-tools" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          fi
 
-      - name: Add and sync Android project
+      - name: Install web dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build production web app
+        run: npm run build
+
+      - name: Install Capacitor Android tooling
+        run: npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+
+      - name: Initialize Android project
         run: |
-          if [ ! -d "android" ]; then
-            npx cap add android
+          if [ ! -f capacitor.config.json ]; then
+            cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.island.lastsurvivor",
+            "appName": "ISLAND: LAST SURVIVOR",
+            "webDir": "dist",
+            "backgroundColor": "#0c2634",
+            "android": {
+              "allowMixedContent": false,
+              "backgroundColor": "#0c2634"
+            }
+          }
+          EOF
+          fi
+          rm -rf android
+          npx cap add android
+          if [ -n "$ANDROID_HOME" ]; then
+            echo "sdk.dir=$ANDROID_HOME" > android/local.properties
           fi
           npx cap sync android
 
-      - name: Build Debug APK
-        working-directory: android
+      - name: Configure landscape orientation and hardware acceleration
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          node -e '
+            const fs = require("fs");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            if (!xml.includes("android:screenOrientation")) {
+              xml = xml.replace(
+                "android:name=\".MainActivity\"",
+                "android:name=\".MainActivity\"\n            android:screenOrientation=\"sensorLandscape\""
+              );
+            }
+            if (!xml.includes("android:hardwareAccelerated")) {
+              xml = xml.replace(
+                "<application",
+                "<application\n        android:hardwareAccelerated=\"true\""
+              );
+            }
+            fs.writeFileSync(manifestPath, xml, "utf8");
+            console.log("Updated AndroidManifest.xml successfully");
+          '
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Configure release signing keystore
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/android/app/upload-keystore.jks"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_PATH"
+            echo "STORE_PASSWORD=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+            echo "used_temp_key=false" >> "$GITHUB_OUTPUT"
+          else
+            TEMP_PASS="android$(date +%s)key"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -alias islandupload \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$TEMP_PASS" -keypass "$TEMP_PASS" \
+              -dname "CN=Island Last Survivor, O=Game Studio, C=US"
+            echo "STORE_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=islandupload" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$TEMP_PASS" >> "$GITHUB_ENV"
+            echo "used_temp_key=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Debug APK and Signed Release AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android/app/upload-keystore.jks" \
+            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          mkdir -p ../release-assets
+          cp app/build/outputs/apk/debug/app-debug.apk ../release-assets/island-last-survivor-debug.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../release-assets/island-last-survivor-release.aab
+          ls -lh ../release-assets
+
+      - name: Publish APK and AAB to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: app-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: v1.0.0-android
+          name: ISLAND: LAST SURVIVOR — Android Build (APK & AAB)
+          make_latest: true
+          body: |
+            Automated Android builds of **ISLAND: LAST SURVIVOR** (landscape, WebGL hardware-accelerated).
+
+            - **island-last-survivor-debug.apk**: Download and install directly on Android for mobile testing.
+            - **island-last-survivor-release.aab**: Android App Bundle for Google Play Console.
+
+            ${{ steps.keystore.outputs.used_temp_key == 'true' && '> Note: This AAB was signed with a temporary CI upload key. For production Google Play Console updates, add your permanent keystore secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) in repository Settings → Secrets and re-run this workflow.' || '> Signed with your configured repository upload keystore.' }}
+          files: |
+            release-assets/island-last-survivor-debug.apk
+            release-assets/island-last-survivor-release.aab
